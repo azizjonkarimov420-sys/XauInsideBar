@@ -1,19 +1,16 @@
 {
-  "name": "XAU signal",
-  "on": {
-    "schedule": [{"cron": "1,16,31,46 * * * *"}],
-    "workflow_dispatch": {}
-  },
-  "permissions": {"contents": "write"},
-  "concurrency": {"group": "xau", "cancel-in-progress": false},
+  "name": "APK yasash",
+  "on": ["push", "workflow_dispatch"],
   "jobs": {
-    "check": {
+    "build": {
       "runs-on": "ubuntu-latest",
       "steps": [
         {"uses": "actions/checkout@v4"},
-        {"name": "Tekshirish", "run": "unzip -o XauSignal.zip && python3 XauSignal/signal.py",
-         "env": {"TD_KEY": "${{ secrets.TD_KEY }}", "BOT_TOKEN": "${{ secrets.BOT_TOKEN }}", "CHAT_ID": "${{ secrets.CHAT_ID }}"}},
-        {"name": "Holatni saqlash", "run": "git config user.name bot && git config user.email bot@users.noreply.github.com && git add state.json && (git diff --cached --quiet || (git commit -m state && git push))"}
+        {"name": "Zipni ochish", "run": "unzip -o XauInsideBar.zip"},
+        {"uses": "actions/setup-java@v4", "with": {"distribution": "temurin", "java-version": "17"}},
+        {"uses": "gradle/actions/setup-gradle@v4", "with": {"gradle-version": "8.7"}},
+        {"name": "Build APK", "working-directory": "XauInsideBar", "run": "gradle assembleDebug --no-daemon"},
+        {"uses": "actions/upload-artifact@v4", "with": {"name": "XauInsideBar-apk", "path": "XauInsideBar/app/build/outputs/apk/debug/app-debug.apk"}}
       ]
     }
   }
